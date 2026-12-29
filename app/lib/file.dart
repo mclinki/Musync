@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'accueil.dart' show demande;
@@ -7,7 +6,7 @@ import 'moteur.dart';
 import 'pochette.dart';
 import 'theme.dart';
 
-/// La suite : propositions des invités, puis les morceaux. Toucher joue, glisser de côté retire.
+/// La suite : propositions des invités, puis les morceaux. Toucher joue, la croix ou glisser de côté retire.
 class FileAttente extends StatelessWidget {
   const FileAttente(this.m, {super.key});
   final Moteur m;
@@ -30,7 +29,7 @@ class FileAttente extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context), c = t.colorScheme, f = m.file, bureau = defaultTargetPlatform != TargetPlatform.android;
+    final t = Theme.of(context), c = t.colorScheme, f = m.file;
     final propositions = [for (final p in m.propositions) _Proposition(m, p)];
     if (f.isEmpty && propositions.isEmpty) {
       return Center(
@@ -87,7 +86,7 @@ class FileAttente extends StatelessWidget {
                     title: Text(x.titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: ici ? c.secondary : null)),
                     subtitle: Text(ici ? 'En cours' : x.duree > 0 ? minutes(x.duree) : 'Lecture du fichier…', style: TextStyle(color: c.onSurfaceVariant)),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (bureau) IconButton(tooltip: 'Retirer', onPressed: () => _retire(context, i, x), icon: Icon(Icons.close_rounded, size: 20, color: c.onSurfaceVariant)),
+                      IconButton(tooltip: 'Retirer', onPressed: () => _retire(context, i, x), icon: Icon(Icons.close_rounded, size: 20, color: c.onSurfaceVariant)),
                       ReorderableDragStartListener(index: i, child: Padding(padding: const EdgeInsets.all(12), child: Icon(Icons.drag_handle_rounded, semanticLabel: 'Déplacer', color: c.outline))),
                     ]),
                     onTap: () => m.ordre('joue $i'),

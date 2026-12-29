@@ -49,6 +49,16 @@ class _BibliothequeState extends State<Bibliotheque> {
     if (!reste && (l.length > 1 || !m.pilote)) m.messages.add(m.pilote ? '${l.length} morceaux ajoutés' : 'Proposé à ${m.hote}');
   }
 
+  /// Deuxième appui : on enlève ce qu'on vient d'ajouter, jamais de doublon par erreur. Une proposition déjà envoyée reste.
+  void _touche(Titre t) {
+    if (!_pris.contains(t.chemin)) return _prends([t], reste: true);
+    if (!m.estHote) return;
+    final i = m.file.lastIndexWhere((x) => m.origine(x.chemin) == t.chemin);
+    if (i < 0) return;                                               // conversion en cours : pas encore dans la file
+    m.ordre('retire $i');
+    setState(() => _pris.remove(t.chemin));
+  }
+
   Future<void> _fait(Future<void> Function() f) async {
     if (_occupe) return;
     setState(() => _occupe = true);
@@ -85,18 +95,22 @@ class _BibliothequeState extends State<Bibliotheque> {
         if (mounted) setState(() => _dossiers = d);
       });
 
-  Widget _ligne(Titre t) {
+  Widget _ligne(Titre t, {VoidCallback? retire}) {
     final pris = _pris.contains(t.chemin), c = Theme.of(context).colorScheme;
+    final dedans = !pris && m.estHote && m.file.any((x) => m.origine(x.chemin) == t.chemin);
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+      contentPadding: EdgeInsets.only(left: 24, right: retire == null ? 24 : 12),
       title: Text(t.titre, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: pris ? Text(m.pilote ? 'Ajouté' : 'Proposé', style: TextStyle(color: c.secondary)) : t.duree > 0 ? Text(minutes(t.duree), style: TextStyle(color: c.onSurfaceVariant)) : null,
-      trailing: Icon(pris ? Icons.check_rounded : Icons.add_rounded, color: pris ? c.secondary : c.onSurfaceVariant),
-      onTap: () => _prends([t], reste: true),
+      subtitle: pris ? Text(m.estHote ? 'Ajouté, touche pour enlever' : m.pilote ? 'Ajouté' : 'Proposé', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.secondary)) : dedans ? Text('Déjà dans la file', style: TextStyle(color: c.onSurfaceVariant)) : t.duree > 0 ? Text(minutes(t.duree), style: TextStyle(color: c.onSurfaceVariant)) : null,
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(!pris ? Icons.add_rounded : m.estHote ? Icons.remove_circle_outline_rounded : Icons.check_rounded, color: pris ? c.secondary : c.onSurfaceVariant),
+        if (retire != null) IconButton(tooltip: 'Retirer de la liste', onPressed: retire, icon: Icon(Icons.close_rounded, size: 20, color: c.onSurfaceVariant)),
+      ]),
+      onTap: () => _touche(t),
     );
   }
 
-  Widget _groupe(String nom, List<Titre> l, {VoidCallback? oublie}) => ExpansionTile(
+  Widget _groupe(String nom, List<Titre> l, {VoidCallback? oublie, void Function(int)? retire}) => ExpansionTile(
         key: PageStorageKey(nom),
         tilePadding: const EdgeInsets.symmetric(horizontal: 24),
         shape: const Border(),
@@ -110,7 +124,7 @@ class _BibliothequeState extends State<Bibliotheque> {
               if (oublie != null) TextButton(onPressed: oublie, child: const Text('Supprimer la liste')),
             ]),
           ),
-          for (final t in l.take(200)) _ligne(t),
+          for (final (i, t) in l.take(200).indexed) _ligne(t, retire: retire == null ? null : () => retire(i)),
         ],
       );
 
@@ -148,7 +162,7 @@ class _BibliothequeState extends State<Bibliotheque> {
               if (m.recents.isNotEmpty) ...[titre('Récents'), for (final x in m.recents.take(5)) _ligne(x)],
               if (m.listes.isNotEmpty) ...[
                 titre('Mes listes'),
-                for (final e in m.listes.entries) _groupe(e.key, e.value, oublie: () => m.oublieListe(e.key)),
+                for (final e in m.listes.entries) _groupe(e.key, e.value, oublie: () => m.oublieListe(e.key), retire: (i) => m.retireDeListe(e.key, i)),
               ],
               if (d != null) ...[
                 titre('Ma musique'),

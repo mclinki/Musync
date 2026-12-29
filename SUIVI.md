@@ -8,7 +8,12 @@ La version Windows est **à refaire** : l'ancienne (réseau 1) ne voit plus les 
 
 **Tous les appareils doivent avoir la même version.** Si un message réseau change dans `natif/reseau.hpp`, augmenter `VERSION`.
 
-**Publication :** version 1.0.0, APK signé avec la clé de publication (`~/.config/musync/`, hors du projet). Une appli installée avant, signée avec la clé de test, doit être désinstallée une fois.
+**Version 1.0.1 :** demandée par l'utilisateur après essai.
+- Une croix « Retirer » sur chaque morceau de la file, aussi sur téléphone (avant : seulement en glissant, personne ne le devinait). Essayée par lui sur le Honor.
+- Dans l'écran d'ajout, toucher un titre déjà ajouté l'enlève (avant : chaque appui le rajoutait). « Déjà dans la file » s'affiche si l'on revient plus tard.
+- Retrait d'un seul morceau dans une liste gardée.
+
+**Publication :** depuis la 1.0.0, APK signé avec la clé de publication (`~/.config/musync/`, hors du projet). Une appli installée avant, signée avec la clé de test, doit être désinstallée une fois.
 
 ## Fait
 | Fonction | Vérifié comment |
@@ -30,7 +35,7 @@ Après les derniers essais, l'utilisateur dit que l'appli est « niquel ».
 ## Interface (refaite le 29/12/2026)
 Choix de l'utilisateur : très épuré, trois onglets en bas, pensé pour des amis en soirée.
 - Noir et blanc ; la menthe veut dire « synchronisé » ou « en cours », rien d'autre. Une seule police, Figtree.
-- `accueil.dart` rejoindre ou lancer ; `ecoute.dart` onglets et lecture sans défilement ; `file.dart` file (glisser de côté retire, avec « Annuler ») ; `appareils.dart` volumes, puis réglages rares derrière chaque appareil.
+- `accueil.dart` rejoindre ou lancer ; `ecoute.dart` onglets et lecture sans défilement ; `file.dart` file (la croix ou glisser de côté retire, avec « Annuler ») ; `appareils.dart` volumes, puis réglages rares derrière chaque appareil.
 - `reglages.dart` roue dentée partout : nom, apparence, QR code, explication, signature @Linki37_. `presentation.dart` : explication en trois écrans au premier lancement.
 - Ajout de morceaux : la feuille reste ouverte, recherche par titre, « Ma musique » s'ouvre seule une fois l'accès donné.
 - Vérifié en images, par 26 essais automatiques, et par l'utilisateur sur ses téléphones : « ça marche niquel » (29/12, sans préciser si la relève a été essayée).

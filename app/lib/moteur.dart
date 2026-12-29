@@ -289,6 +289,14 @@ class Moteur extends ChangeNotifier {
     _ecrisListes();
   }
 
+  /// Retire un seul morceau d'une liste gardée ; la dernière ligne partie, la liste disparaît.
+  void retireDeListe(String nom, int i) {
+    final l = listes[nom];
+    if (l == null || i < 0 || i >= l.length) return;
+    if (l.length == 1) return oublieListe(nom);
+    gardeListe(nom, [...l]..removeAt(i));
+  }
+
   void oublieListe(String nom) {
     listes = {...listes}..remove(nom);
     _ecrisListes();

@@ -64,6 +64,82 @@ void main() {
     await ferme(t);
   });
 
+  testWidgets('file : la croix retire un morceau, sur téléphone aussi', (t) async {
+    f.e = hote(file: morceaux);
+    await ouvre(t, taille: const Size(320, 640));
+    await onglet(t, 'File');
+    expect(find.byTooltip('Retirer'), findsNWidgets(3));
+    await t.tap(find.byTooltip('Retirer').at(1));
+    expect(f.ordres.last, 'retire 1');
+    f.e = hote(file: [morceaux[0], morceaux[2]]);
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('Annuler'));
+    expect(f.ordres.last, startsWith('ajoute '));
+    await ferme(t);
+  });
+
+  testWidgets('ajout : toucher deux fois le même titre l’enlève, sans doublon', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    f.e = hote();
+    await ouvre(t, taille: const Size(320, 720));
+    m.gardeListe('Soirée', const [Titre('/a.mp3', 'Alpha'), Titre('/b.mp3', 'Bravo')]);
+    await t.tap(find.text('Choisir des morceaux'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('Soirée'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    Future<void> touche() async {
+      await t.ensureVisible(find.text('Bravo').last);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.text('Bravo').last);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+    }
+    f.ordres.clear();
+    await touche();
+    await touche();                                                  // pas encore dans la file : rien de plus
+    expect(f.ordres, ['ajoute /b.mp3\tBravo']);
+    f.e = hote(file: [{'cle': 1, 'titre': 'Alpha', 'chemin': '/a.mp3', 'duree': 9.0}, {'cle': 2, 'titre': 'Bravo', 'chemin': '/b.mp3', 'duree': 9.0}]);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Ajouté, touche pour enlever'), findsWidgets);
+    expect(find.text('Déjà dans la file'), findsWidgets);
+    await touche();
+    expect(f.ordres.last, 'retire 1');
+    f.e = hote(file: [{'cle': 1, 'titre': 'Alpha', 'chemin': '/a.mp3', 'duree': 9.0}]);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Ajouté, touche pour enlever'), findsNothing);
+    await touche();
+    expect(f.ordres.last, 'ajoute /b.mp3\tBravo');
+    await ferme(t);
+  });
+
+  testWidgets('liste gardée : on retire un seul morceau', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    f.e = hote();
+    await ouvre(t, taille: const Size(320, 720));
+    m.gardeListe('Soirée', const [Titre('/a.mp3', 'Alpha'), Titre('/b.mp3', 'Bravo')]);
+    await t.tap(find.text('Choisir des morceaux'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('Soirée'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    f.ordres.clear();
+    await t.ensureVisible(find.byTooltip('Retirer de la liste').first);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byTooltip('Retirer de la liste').first);
+    await t.pump(const Duration(milliseconds: 300));
+    expect([for (final x in m.listes['Soirée']!) x.titre], ['Bravo']);
+    expect(find.text('Alpha'), findsNothing);
+    expect(f.ordres, isEmpty);
+    await t.tap(find.byTooltip('Retirer de la liste'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(m.listes, isEmpty);
+    await ferme(t);
+  });
+
   testWidgets('réglages : apparence, accessibles pendant l’écoute', (t) async {
     f.e = hote(file: morceaux);
     await ouvre(t);
