@@ -1,0 +1,17 @@
+# libmusync pour Flutter (Android et Linux). Windows reçoit la DLL faite par construire.sh.
+cmake_minimum_required(VERSION 3.10)
+project(musync CXX)
+set(CMAKE_CXX_STANDARD 17)
+if(ANDROID)
+  set(CARTE sortie_aaudio.cpp)
+  set(LIBS aaudio)
+else()
+  set(CARTE sortie_alsa.cpp)
+  find_library(ASOUND NAMES asound libasound.so.2 REQUIRED)
+  find_package(Threads REQUIRED)
+  set(LIBS ${ASOUND} Threads::Threads)
+endif()
+add_library(musync SHARED api.cpp moteur.cpp calibrage.cpp decode.cpp ${CARTE})
+target_compile_options(musync PRIVATE -O2)          # même en debug : le son est calculé en direct
+set_source_files_properties(decode.cpp PROPERTIES COMPILE_OPTIONS "-w")
+target_link_libraries(musync PRIVATE ${LIBS})

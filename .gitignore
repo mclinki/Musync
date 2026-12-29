@@ -1,0 +1,6 @@
+sortie/
+.venv/
+*.keystore
+__pycache__/
+app/windows/musync.dll
+outils/appareils.env

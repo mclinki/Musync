@@ -1,0 +1,26 @@
+name: musync2
+description: "Musync : la même musique, au même instant, sur tous les appareils."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+dependencies:
+  flutter:
+    sdk: flutter
+  ffi: ^2.2.0
+  path_provider: ^2.1.7
+  shared_preferences: ^2.5.6
+  file_picker: ^13.6.3
+  audio_metadata_reader: ^1.8.1
+  qr: ^4.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Figtree
+      fonts: [{asset: polices/Figtree.ttf}]
