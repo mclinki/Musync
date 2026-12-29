@@ -1,8 +1,13 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Clé de publication, gardée hors du projet. Sans elle, l'appli est signée avec la clé de test.
+val cle = File(System.getProperty("user.home"), ".config/musync/cle.properties")
 
 android {
     namespace = "com.musync.musync2"
@@ -30,11 +35,17 @@ android {
 
     externalNativeBuild { cmake { path = file("../../../natif/CMakeLists.txt"); version = "3.22.1" } }
 
+    if (cle.exists()) {
+        val c = Properties().apply { cle.inputStream().use { load(it) } }
+        signingConfigs.create("publication") {
+            storeFile = File(c.getProperty("storeFile")); storePassword = c.getProperty("password")
+            keyAlias = c.getProperty("keyAlias"); keyPassword = c.getProperty("password")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (cle.exists()) "publication" else "debug")
         }
     }
 }

@@ -22,6 +22,12 @@ Pose des téléphones et des ordinateurs dans la pièce : ils jouent ensemble, c
 
 MP3, FLAC, WAV et OGG ; M4A, AAC et OPUS après conversion (sur ordinateur, il faut ffmpeg). 100 Mo et 15 min au plus par morceau.
 
+## Installer
+Tout est sur la [page de téléchargement](https://github.com/mclinki/Musync/releases/latest).
+- **Android** (9 ou plus, arm64) : ouvrir `Musync-android.apk` et autoriser l'installation. Musync ne vient pas du Play Store, Android le signale : c'est normal
+- **Linux** (x64, Ubuntu 24.04 ou équivalent) : décompresser `Musync-linux-x64.tar.gz`, puis lancer `musync/musync2`
+- **Windows** : pas encore à jour, à construire soi-même
+
 ## Est-ce vraiment synchronisé ?
 Mesuré au micro le 29/12/2026, sur 4 appareils en WiFi : moins de 0,5 ms d'écart médian à l'hôte avec un vrai morceau. Détails et limites : [MESURES.md](MESURES.md).
 

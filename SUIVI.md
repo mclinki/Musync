@@ -8,6 +8,8 @@ La version Windows est **à refaire** : l'ancienne (réseau 1) ne voit plus les 
 
 **Tous les appareils doivent avoir la même version.** Si un message réseau change dans `natif/reseau.hpp`, augmenter `VERSION`.
 
+**Publication :** version 1.0.0, APK signé avec la clé de publication (`~/.config/musync/`, hors du projet). Une appli installée avant, signée avec la clé de test, doit être désinstallée une fois.
+
 ## Fait
 | Fonction | Vérifié comment |
 |---|---|
