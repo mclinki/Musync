@@ -19,7 +19,7 @@ Future<void> images(WidgetTester t) async {
 void main() {
   // Pochette et artiste lus dans outils/pochette.mp3 (pas dans le dépôt) ; sans lui, le disque dessiné.
   final musique = File('outils/pochette.mp3').existsSync() ? 'outils/pochette.mp3' : '';
-  final file = [for (final (i, (n, d)) in [('Wassup (feat. Linki)', 161.0), ('Linki _ stonoomic - Yell…', 156.0), ('Seumeur', 135.0), ('Babtous In Paris (Freest…', 72.0), ('03 - NTMTRESFORT - B…', 92.0), ('02 - 02 - Sale Etat', 94.0)].indexed) {'cle': i, 'titre': n, 'chemin': i == 0 ? musique : '', 'duree': d}];
+  final file = [for (final (i, (n, d)) in [('Wassup (feat. Linki)', 161.0), ('Yellowstone', 156.0), ('Seumeur', 135.0), ('Babtous In Paris', 72.0), ('Bruit de gun', 92.0), ('Sale État', 94.0)].indexed) {'cle': i, 'titre': n, 'chemin': i == 0 ? musique : '', 'duree': d}];
   final l = [appareil('Honor'), appareil('Redmi A5', ecart: -0.4), appareil('Télé du salon', etat: 1, recu: 62)];
   var essai = 0;   // un chemin différent par essai : la lecture gardée en mémoire ne sert pas d'un essai à l'autre
   final ecrans = {
