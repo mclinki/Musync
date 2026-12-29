@@ -2,7 +2,9 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <locale>
 #include <random>
+#include <sstream>
 namespace fs = std::filesystem;
 constexpr int64_t MS = 1000000, S = 1000 * MS;
 constexpr int64_t AVANCE = 450 * MS;     // délai d'un ordre : réseau (100 ms) + tampon du plus lent des téléphones (300 ms)
@@ -469,7 +471,8 @@ void Moteur::boucle() {
 std::string Moteur::ordre(const std::string& l) {
   std::lock_guard<std::recursive_mutex> v(m_); int64_t t = heure();
   size_t e = l.find(' '); std::string o = l.substr(0, e), r = e == std::string::npos ? "" : l.substr(e + 1);
-  auto nombre = [&](const std::string& s) { return atof(s.c_str()); };       // les nombres arrivent avec un point
+  // Les nombres arrivent avec un point. atof, lui, suit la langue du système : en français il lit « 0.99 » comme 0.
+  auto nombre = [&](const std::string& s) { std::istringstream f(s); f.imbue(std::locale::classic()); double x = 0; f >> x; return x; };
   auto deux = [&] { size_t i = r.find(' '); return std::pair{r.substr(0, i), i == std::string::npos ? "" : r.substr(i + 1)}; };
   if (o == "cree") { if (role_ != REPOS) quitte(true); horloge_.reset(); session_ = std::random_device{}() | 1; groupe_ = r.empty() ? g_.nom : r; role_ = HOTE; gen_ = 0; cree_ = maintenant(); succ_fin_ = 0; creneaux_ = 4; scene(); }
   else if (o == "cherche") { if (role_ != REPOS && role_ != CHERCHE) quitte(true); role_ = CHERCHE; }

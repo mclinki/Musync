@@ -13,6 +13,8 @@ La version Windows est **à refaire** : l'ancienne (réseau 1) ne voit plus les 
 - Dans l'écran d'ajout, toucher un titre déjà ajouté l'enlève (avant : chaque appui le rajoutait). « Déjà dans la file » s'affiche si l'on revient plus tard.
 - Retrait d'un seul morceau dans une liste gardée.
 
+**Version 1.0.4 :** sous Linux en français, `atof` lisait « 0.99 » comme 0 : son muet dès que le volume de l'appareil n'était pas à fond (trouvé par l'utilisateur sur ce PC). L'hôte a maintenant aussi le curseur « Volume de cet appareil ». Essai dans `sortie/essais 0 quitte`.
+
 **Version 1.0.3 :** audit du code, cinq bugs corrigés. Réseau 4, compatible avec la 1.0.1 et la 1.0.2.
 - « Quitter » dans la notification : l'accueil se remet à chercher.
 - Son pris par une autre appli : Musync se tait sur ce téléphone et ne le reprend plus tout seul ; il revient en rouvrant Musync ou avec lecture dans la notification. Pendant un appel, il attend. À essayer sur téléphone.

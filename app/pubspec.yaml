@@ -1,7 +1,7 @@
 name: musync2
 description: "Musync : la même musique, au même instant, sur tous les appareils."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.0.3+4
+version: 1.0.4+5
 
 environment:
   sdk: ^3.13.4

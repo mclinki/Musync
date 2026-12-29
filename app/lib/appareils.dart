@@ -87,7 +87,10 @@ class Appareils extends StatelessWidget {
         Glissiere(valeur: m.volLocal, nom: 'Volume de cet appareil', icone: Icons.volume_up_rounded, change: m.regleVolLocal),
         if (m.pilote) ...[section('Volume de tous'), Glissiere(valeur: m.volume, nom: 'Volume de tous', icone: Icons.speaker_group_rounded, change: (v) => m.ordre('volume ${v.toStringAsFixed(3)}'))],
       ] else ...[
-        if (l.isNotEmpty) const SizedBox(height: 20),
+        // Gardé d'une écoute à l'autre : sans ce curseur, un hôte resté bas ne saurait pas pourquoi.
+        section('Cet appareil'),
+        Glissiere(valeur: m.volLocal, nom: 'Volume de cet appareil', icone: Icons.volume_up_rounded, change: m.regleVolLocal),
+        if (l.isNotEmpty) section('Les autres'),
         for (final a in l) _Ligne(m, a, key: ValueKey(a.id)),
         section('Qui peut faire quoi'),
         bascule('Tout le monde a le contrôle', 'Lecture, file et volume du groupe', m.tous, (v) => m.ordre('tous ${v ? 1 : 0}')),

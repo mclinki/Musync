@@ -68,6 +68,7 @@ int main(int argc, char** argv) {
     std::string L = (T / "long.wav").string(); wav(L, 180, 3); for (int k = 0; k < 2; k++) cree(k);
     auto memoire = [] { std::ifstream f("/proc/self/statm"); long x = 0, y = 0; f >> x >> y; return y * 4 / 1024; };       // en Mo
     m[0]->ordre("cree Salon"); m[0]->ordre("ajoute " + a + "\tUn"); m[0]->ordre("ajoute " + L + "\tLong"); attend([&] { return a_dans(0, "\"duree\":180"); }, 3000);
+    bool fr = setlocale(LC_NUMERIC, "fr_FR.UTF-8") && atof("0.5") == 0; m[0]->ordre("vol_local 0.5"); setlocale(LC_NUMERIC, "C"); verifie(fr && num(m[0]->etat(), "vol_local") == 0.5, "système en français : 0.5 reste 0.5"); m[0]->ordre("vol_local 1");
     m[0]->ordre("joue 1"); attend([&] { return num(m[0]->etat(), "position") > 3.6; }, 9000); m[0]->ordre("lecture 0"); dors(600);
     m[0]->ordre("precedent"); verifie(num(m[0]->etat(), "index") == 1 && num(m[0]->etat(), "position") == 0, "en pause, précédent revient au début");
     m[0]->ordre("precedent"); verifie(num(m[0]->etat(), "index") == 0, "en pause, précédent encore : morceau d'avant");
