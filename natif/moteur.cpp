@@ -101,7 +101,7 @@ void Moteur::scene() {
   rendu.scene(s);
 }
 void Moteur::son(bool marche) {
-  if (!marche) { if (sortie_) { sortie_->arrete(); sortie_.reset(); } return; }
+  if (!marche) { if (sortie_) { sortie_->arrete(); sortie_.reset(); rendu.vide(); } return; }
   int64_t t = maintenant(); if (sortie_ && !sortie_->perdue()) return;
   if (t < reouvre_) return;
   reouvre_ = t + S; if (sortie_) { sortie_->arrete(); sortie_.reset(); }
@@ -153,6 +153,7 @@ void Moteur::tour_hote(int64_t t) {
   range(garde);
 }
 void Moteur::calibre() {
+  if (calib_vit_) { dit("Le réglage d'avant se termine, réessaie dans quelques secondes"); return; }
   std::vector<std::string> qui; int64_t t = heure(); int k = 0;
   for (auto& [id, p] : pairs_) { p.creneau = 0; if (!absent(p, t) && k < 7) { p.creneau = ++k; qui.push_back(id); } }
   if (!k) { dit("Personne à régler : fais d'abord rejoindre un appareil"); return; }
@@ -160,14 +161,15 @@ void Moteur::calibre() {
   veut_ = attente_ = false; creneaux_ = k + 1; calibrage_ = 1; prec_ = {};
   int64_t deb = t + 1500 * MS; cour_ = {CLICS, deb, deb, JAMAIS}; pousse();
   if (calib_.joinable()) calib_.join();
-  calib_ = std::thread([this, qui, deb = deb - decal_] {      // le micro, lui, est à l'heure locale
+  calib_vit_ = true;
+  calib_ = std::thread([this, qui, n = ++calib_n_, deb = deb - decal_] {      // le micro, lui, est à l'heure locale
     auto dors = [&](int64_t jusque) { while (!fin_ && maintenant() < jusque) std::this_thread::sleep_for(std::chrono::milliseconds(20)); };
     dors(deb + 1500 * MS);               // le temps que chacun se cale
     std::unique_ptr<Micro> mic(g_.micro()); std::vector<float> x; int64_t t0 = 0;
     bool ok = !fin_ && mic->enregistre(0.5 * (qui.size() + 1) * 7 + 0.6, x, t0);
-    { std::lock_guard<std::recursive_mutex> l(m_); cour_ = prec_ = {}; pousse(); }
+    { std::lock_guard<std::recursive_mutex> l(m_); if (n != calib_n_) { calib_vit_ = false; return; } cour_ = prec_ = {}; pousse(); }      // écoute quittée entre-temps
     std::vector<Resultat> r; if (ok) r = analyse_clics(x, t0, deb, int(qui.size()) + 1);
-    std::lock_guard<std::recursive_mutex> l(m_); calibrage_ = 0; int bons = 0; std::string rates;
+    std::lock_guard<std::recursive_mutex> l(m_); calib_vit_ = false; if (n != calib_n_) return; calibrage_ = 0; int bons = 0; std::string rates;
     for (size_t i = 0; i < qui.size(); i++) {
       auto p = pairs_.find(qui[i]); if (p == pairs_.end()) continue;
       if (ok && r[i + 1].clics) { p->second.ordre = p->second.q.retard_ms + float(r[i + 1].retard_ms); p->second.a_ordre = p->second.calibre = true; bons++; }
@@ -183,6 +185,7 @@ void Moteur::calibre() {
 void Moteur::quitte(bool prevenir) {
   if (prevenir && role_ == HOTE) for (int i = 0; i < 5; i++) { for (auto& [_, p] : pairs_) { Reponse r; remplit(r, &p); r.type = ETAT; r.fin = ARRET; prise_.envoie(r, p.a); } std::this_thread::sleep_for(std::chrono::milliseconds(15)); }
   if (prevenir && role_ == INVITE) for (int i = 0; i < 3; i++) { Question q; q.type = ADIEU; copie(q.id, g_.id); prise_.envoie(q, hote_); std::this_thread::sleep_for(std::chrono::milliseconds(10)); }
+  if (calibrage_) { calibrage_ = 0; calib_n_++; }
   role_ = REPOS; prec_ = cour_ = {}; veut_ = attente_ = perdu_ = false; vu_ = 0; derniere_ = {}; pairs_.clear(); groupes_.clear(); dl_.arrete(); passe_.clear(); heritier_.clear(); leg_ = 0; legs_v_ = 0; props_.clear(); legs_.clear(); offres_.clear(); exclus_.clear(); code_.clear(); tous_ = false; vue_.clear(); vue_v_ = vue_ok_ = 0; cmds_.clear(); vol_app_ = -1; voie_ = 0; decal_ = 0; rendu.decal = 0; scene();
 }
 
@@ -443,6 +446,7 @@ void Moteur::boucle() {
       son(role_ == HOTE || role_ == INVITE); rendu.horloge = role_ == INVITE ? &horloge_ : nullptr;
       if (role_ == HOTE) tour_hote(t + decal_);
       if (role_ == INVITE) tour_invite(t);
+      if (role_ == REPOS || role_ == CHERCHE) range({});       // plus d'écoute : les morceaux rendent la mémoire
       if (ouvert && (role_ == HOTE || role_ == CHERCHE)) {
         Reponse r; Question q; q.type = QUI; copie(q.id, g_.id); if (role_ == HOTE) { remplit(r, nullptr); r.type = APPEL; }
         auto vers = [&](auto& p) { if (g_.voisins.empty()) prise_.balaie(p, role_ == HOTE && t - cree_ > 20 * S ? 200 : 100); else if (t - voisin_ > 20 * MS) { voisin_ = t; for (auto& v : g_.voisins) prise_.envoie(p, v); } };
@@ -542,7 +546,7 @@ std::string Moteur::ordre(const std::string& l) {
   else if (file_.empty()) return o == "lecture" || o == "joue" ? "Ajoute d'abord un morceau" : "";
   else if (o == "joue") { choisit(atoi(r.c_str()), 0, true); tour_hote(t); pousse(); }
   else if (o == "suivant") { int i = affiche(t), s = i + 1; if (s >= int(file_.size())) { if (!boucle_) return "Fin de la file"; s = 0; } choisit(s, 0, veut_); tour_hote(t); pousse(); }
-  else if (o == "precedent") { int i = affiche(t); choisit(position(t) > 3 * S || i == 0 ? i : i - 1, 0, veut_); tour_hote(t); pousse(); }
+  else if (o == "precedent") { int i = affiche(t); double p = veut_ && !attente_ ? double(position(t)) / 1e9 : pause_s_; choisit(p > 3 || i == 0 ? i : i - 1, 0, veut_); tour_hote(t); pousse(); }
   else if (o == "va") { choisit(affiche(t), nombre(r), veut_); if (!veut_) cour_ = prec_ = {}; tour_hote(t); pousse(); }
   else if (o == "lecture") {
     if ((r == "1") == veut_) return "";

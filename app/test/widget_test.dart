@@ -64,6 +64,15 @@ void main() {
     await ferme(t);
   });
 
+  testWidgets('quitté depuis la notification : l’accueil cherche à nouveau', (t) async {
+    f.e = hote(file: morceaux);
+    await ouvre(t);
+    f.e = {'role': 'repos', 'nom': 'Salon'};
+    await t.pump(const Duration(milliseconds: 300));
+    expect(f.ordres, ['cherche']);
+    await ferme(t);
+  });
+
   testWidgets('file : la croix retire un morceau, sur téléphone aussi', (t) async {
     f.e = hote(file: morceaux);
     await ouvre(t, taille: const Size(320, 640));

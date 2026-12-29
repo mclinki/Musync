@@ -165,6 +165,8 @@ class Moteur extends ChangeNotifier {
     final r = _d('retard');
     if (_prefs != null && r != (_prefs!.getDouble('retard') ?? 0) && role == 'invite') _prefs!.setDouble('retard', r);
     notifyListeners();
+    // Quitté depuis la notification : l'accueil doit se remettre à chercher.
+    if (role == 'repos' && (avant == 'hote' || avant == 'invite')) return ordre('cherche');
     if (_auto && role == 'cherche' && groupes.isNotEmpty) {
       ordre('rejoint ${groupes.first.ip} ${groupes.first.port}');
     }

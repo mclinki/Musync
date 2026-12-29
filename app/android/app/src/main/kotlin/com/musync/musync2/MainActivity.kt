@@ -51,6 +51,8 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onResume() { super.onResume(); Ecoute.ici?.reprendsLeSon() }
+
     override fun onRequestPermissionsResult(code: Int, noms: Array<out String>, accords: IntArray) {
         super.onRequestPermissionsResult(code, noms, accords)
         if (code == 2) { attente?.success(accords.firstOrNull() == PackageManager.PERMISSION_GRANTED); attente = null }

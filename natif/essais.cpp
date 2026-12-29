@@ -64,6 +64,20 @@ int main(int argc, char** argv) {
   printf("pertes réseau : %.0f %%\n", perte * 100);
   auto a_dans = [&](int k, const char* s) { return m[k]->etat().find(s) != std::string::npos; };
   auto finit = [&] { m.clear(); std::filesystem::remove_all(T); printf(rates ? "%d RATE(S)\n" : "tout est bon\n", rates); fflush(stdout); _Exit(rates ? 1 : 0); };
+  if (argc > 2 && std::string(argv[2]) == "quitte") {     // pause puis précédent, réglage interrompu, mémoire rendue
+    std::string L = (T / "long.wav").string(); wav(L, 180, 3); for (int k = 0; k < 2; k++) cree(k);
+    auto memoire = [] { std::ifstream f("/proc/self/statm"); long x = 0, y = 0; f >> x >> y; return y * 4 / 1024; };       // en Mo
+    m[0]->ordre("cree Salon"); m[0]->ordre("ajoute " + a + "\tUn"); m[0]->ordre("ajoute " + L + "\tLong"); attend([&] { return a_dans(0, "\"duree\":180"); }, 3000);
+    m[0]->ordre("joue 1"); attend([&] { return num(m[0]->etat(), "position") > 3.6; }, 9000); m[0]->ordre("lecture 0"); dors(600);
+    m[0]->ordre("precedent"); verifie(num(m[0]->etat(), "index") == 1 && num(m[0]->etat(), "position") == 0, "en pause, précédent revient au début");
+    m[0]->ordre("precedent"); verifie(num(m[0]->etat(), "index") == 0, "en pause, précédent encore : morceau d'avant");
+    rejoint(1); attend([&] { return a_dans(0, "Appareil 1"); }, 4000); dors(800); long plein = memoire(); m[0]->ordre("calibre"); verifie(a_dans(0, "\"calibrage\":true"), "réglage lancé"); dors(400);
+    m[0]->ordre("quitte"); m[0]->ordre("cherche"); verifie(attend([&] { return memoire() < plein - 30; }, 2000), "mémoire rendue en quittant : " + std::to_string(plein) + " puis " + std::to_string(memoire()) + " Mo");
+    m[0]->ordre("cree Salon"); m[0]->ordre("ajoute " + L + "\tLong"); dors(300); verifie(m[0]->ordre("lecture 1").empty(), "nouvelle écoute : lecture acceptée tout de suite");
+    rejoint(1); attend([&] { return a_dans(0, "Appareil 1"); }, 4000); m[0]->ordre("calibre"); verifie(a_dans(0, "se termine"), "deuxième réglage trop tôt : refusé sans bloquer");
+    verifie(attend([&] { return num(m[0]->etat(), "position") > 1; }, 9000), "la musique part"); double p0 = num(m[0]->etat(), "position"); dors(9000); verifie(fabs(num(m[0]->etat(), "position") - p0 - 9) < 0.5, "la fin de l'ancien réglage ne coupe pas la musique");
+    m[0]->ordre("calibre"); verifie(a_dans(0, "\"calibrage\":true"), "un nouveau réglage est possible ensuite"); finit();
+  }
   if (argc > 2 && std::string(argv[2]) == "panne") {      // l'hôte disparaît sans prévenir, puis revient
     std::string L = (T / "long.wav").string(), c = (T / "trois.wav").string(); wav(L, 22, 3); wav(c, 25, 4); for (int k = 0; k < 4; k++) { cree(k); m[k]->ordre("retard_local " + std::to_string(prof[k].cache)); }
     auto trous = [&](const char* q, int64_t t, double s, std::vector<int> qui) { for (int k : qui) { auto x = ecoute(k, t, s); int trou = 0, max = 0; for (float y : x) { trou = fabs(y) < 1e-3 ? trou + 1 : 0; max = std::max(max, trou); } verifie(max < 48 * 12, std::string(q) + ", appareil " + std::to_string(k) + " (trou " + std::to_string(max / 48) + " ms)"); } };

@@ -27,7 +27,7 @@ MP3, FLAC, WAV et OGG ; M4A, AAC et OPUS après conversion (sur ordinateur, il f
 ## Installer
 Tout est sur la [page de téléchargement](https://github.com/mclinki/Musync/releases/latest).
 - **Android** (9 ou plus, arm64) : ouvrir `Musync-android.apk` et autoriser l'installation. Musync ne vient pas du Play Store, Android le signale : c'est normal
-- **Linux** (x64, Ubuntu 24.04 ou équivalent) : décompresser `Musync-linux-x64.tar.gz`, puis lancer `musync/musync2`
+- **Linux** (x64, Ubuntu 24.04 ou équivalent) : décompresser `Musync-linux-x64.tar.gz`, puis lancer `musync/installer.sh` pour l'avoir dans le menu des applications (ou `musync/musync2` sans rien installer)
 - **Windows** : pas encore à jour, à construire soi-même
 
 ## Est-ce vraiment synchronisé ?
@@ -54,7 +54,7 @@ flutter build linux --release
 
 ## Essayer sans appareils
 - `cd app && flutter test`
-- `sortie/essais 0`, `sortie/essais 0 roles`, `sortie/essais 0 panne` (0.15 pour perdre 15 % des paquets)
+- `sortie/essais 0`, `sortie/essais 0 roles`, `sortie/essais 0 panne`, `sortie/essais 0 quitte` (0.15 pour perdre 15 % des paquets)
 
 ## Dans le code
 - `natif/` le moteur : `commun.hpp` horloge et rendu calé, `reseau.hpp` UDP 7895, `moteur.*` hôte et invités, `calibrage.cpp` réglage au micro, `sortie_*.cpp` cartes son, `api.cpp` pont vers l'appli, `principal.cpp` ligne de commande, `essais.cpp` banc simulé

@@ -75,7 +75,7 @@ private:
   int64_t decal_ = 0; int voie_ = 0; std::string code_; std::set<std::string> exclus_;
   std::string passe_, heritier_; uint8_t gen_ = 0; bool passe_part_ = false; int64_t ligne_ = 0; uint32_t leg_ = 0; sockaddr_in succ_{}; int64_t succ_fin_ = 0; Reponse releve_;   // passage de main
   std::vector<Proposition> props_; int cles_prop_ = 0; bool auto_ = false, tous_ = false; sockaddr_in source_{};
-  int calibrage_ = 0; std::thread calib_; int creneaux_ = 4;     // 0 rien, 1 en cours
+  int calibrage_ = 0, calib_n_ = 0; bool calib_vit_ = false; std::thread calib_; int creneaux_ = 4;     // 0 rien, 1 en cours
   // invité
   std::map<std::string, Groupe> groupes_; sockaddr_in hote_{}; Reponse derniere_; int64_t vu_ = 0, question_ = 0; Telechargement dl_; bool perdu_ = false;
   std::vector<Titre> legs_; uint32_t legs_v_ = 0; float vol_app_ = -1; std::vector<Titre> vue_, arrive_; uint32_t vue_v_ = 0, vue_ok_ = 0, cmd_ = 0; std::deque<std::pair<uint32_t, std::string>> cmds_; std::deque<Titre> offres_; uint32_t offre_ = 0; uint8_t avis_ = 0;

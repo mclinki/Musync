@@ -135,6 +135,7 @@ public:
   std::atomic<int> sauts{0}, etat{0};   // 0 attente, 1 calage, 2 calé
   std::atomic<bool> muet{false};
   void scene(const Scene& s) { std::lock_guard<std::mutex> g(m_); scene_ = s; }
+  void vide() { std::lock_guard<std::mutex> g(m_); sc_ = {}; }     // son arrêté : rend la mémoire du dernier morceau
   void repart() { std::lock_guard<std::mutex> g(m_); ligne_ok_ = cale_ = false; trames_ = 0; stable_ = 0; gain_ = 0; }  // nouvelle carte son
   void rendre(float* s, int n, int64_t t_ns, double fs) {
     if (m_.try_lock()) { sc_ = scene_; m_.unlock(); }

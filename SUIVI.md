@@ -13,6 +13,13 @@ La version Windows est **à refaire** : l'ancienne (réseau 1) ne voit plus les 
 - Dans l'écran d'ajout, toucher un titre déjà ajouté l'enlève (avant : chaque appui le rajoutait). « Déjà dans la file » s'affiche si l'on revient plus tard.
 - Retrait d'un seul morceau dans une liste gardée.
 
+**Version 1.0.3 :** audit du code, cinq bugs corrigés. Réseau 4, compatible avec la 1.0.1 et la 1.0.2.
+- « Quitter » dans la notification : l'accueil se remet à chercher.
+- Son pris par une autre appli : Musync se tait sur ce téléphone et ne le reprend plus tout seul ; il revient en rouvrant Musync ou avec lecture dans la notification. Pendant un appel, il attend. À essayer sur téléphone.
+- « Précédent » en pause ne reste plus bloqué ; quitter pendant « Régler au micro » ne gêne plus l'écoute suivante ; mémoire rendue en quittant.
+- Linux : `installer.sh` dans l'archive met Musync dans le menu des applications (`installer.sh retire` l'enlève).
+- Banc : `sortie/essais 0 quitte`.
+
 **Version 1.0.2 :** nouveau logo, rien d'autre ne change (réseau 4, compatible avec la 1.0.1). Logo changé le 29/12 (choix de l'utilisateur : deux « lecture » qui se rejoignent, cœur menthe). Dessiné par `app/outils/logo.py`, qui écrit toutes les icônes : Android, notification, Windows, README.
 
 **Publication :** depuis la 1.0.0, APK signé avec la clé de publication (`~/.config/musync/`, hors du projet). Une appli installée avant, signée avec la clé de test, doit être désinstallée une fois.
