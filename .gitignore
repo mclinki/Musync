@@ -4,3 +4,4 @@ sortie/
 __pycache__/
 app/windows/musync.dll
 outils/appareils.env
+app/outils/pochette.mp3
