@@ -13,6 +13,8 @@ La version Windows est **à refaire** : l'ancienne (réseau 1) ne voit plus les 
 - Dans l'écran d'ajout, toucher un titre déjà ajouté l'enlève (avant : chaque appui le rajoutait). « Déjà dans la file » s'affiche si l'on revient plus tard.
 - Retrait d'un seul morceau dans une liste gardée.
 
+**Version 1.0.2 :** nouveau logo, rien d'autre ne change (réseau 4, compatible avec la 1.0.1). Logo changé le 29/12 (choix de l'utilisateur : deux « lecture » qui se rejoignent, cœur menthe). Dessiné par `app/outils/logo.py`, qui écrit toutes les icônes : Android, notification, Windows, README.
+
 **Publication :** depuis la 1.0.0, APK signé avec la clé de publication (`~/.config/musync/`, hors du projet). Une appli installée avant, signée avec la clé de test, doit être désinstallée une fois.
 
 ## Fait

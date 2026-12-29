@@ -1,3 +1,5 @@
+<img src="app/outils/logo.png" width="96" alt="">
+
 # Musync
 
 La même musique, au même instant, sur plusieurs appareils du même WiFi.
